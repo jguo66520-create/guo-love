@@ -83,3 +83,14 @@ a {
 .space {
 	margin-right: 150px;
 }
+.kiss {
+  display: inline-block;
+  font-size: 28px;
+  animation: kissPop 2s ease forwards;
+}
+@keyframes kissPop {
+  0% { transform: scale(0.2); opacity: 0; }
+  40% { transform: scale(1.5); opacity: 1; }
+  75% { transform: scale(1.5); opacity: 1; }
+  100% { transform: scale(1.8); opacity: 0; }
+}

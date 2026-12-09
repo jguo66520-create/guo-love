@@ -86,7 +86,7 @@ a {
 .kiss {
   display: inline-block;
   font-size: 28px;
-  animation: kissPop 2s ease forwards;
+  animation: kissPop 4s ease forwards;
 }
 @keyframes kissPop {
   0% { transform: scale(0.2); opacity: 0; }

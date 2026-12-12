@@ -58,6 +58,7 @@
                 <canvas id="fireworks" width="1100" height="680"></canvas>
                 <canvas id="intro-particles" width="460" height="480"></canvas>
             </div>
+            <button id="music-btn" type="button">♪ 音乐</button>
         </div>
     </div>
 
@@ -126,8 +127,18 @@
                 if (seed.hover(x, y)) {
                     hold = 0;
                     var audio = document.getElementById('media');
-                    if (audio && audio.paused) {
-                        audio.play().catch(function(){});
+                    if (audio) {
+                        audio.muted = false;
+                        audio.volume = 1;
+                        var playPromise = audio.play();
+                        if (playPromise) {
+                            playPromise.then(function () {
+                                document.getElementById('music-btn').textContent = '♪ 播放中';
+                            }).catch(function () {
+                                audio.load();
+                                audio.play().catch(function(){});
+                            });
+                        }
                     }
                     canvas.unbind("click");
                     canvas.unbind("mousemove");
@@ -359,6 +370,24 @@
 
                 $await(jumpAnimate());
             }));
+
+            document.getElementById('music-btn').addEventListener('click', function () {
+                var audio = document.getElementById('media');
+                if (!audio) return;
+                if (audio.paused) {
+                    audio.muted = false;
+                    audio.volume = 1;
+                    audio.play().then(function () {
+                        document.getElementById('music-btn').textContent = '♪ 播放中';
+                    }).catch(function () {
+                        audio.load();
+                        audio.play().catch(function(){});
+                    });
+                } else {
+                    audio.pause();
+                    this.textContent = '♪ 音乐';
+                }
+            });
 
             runAsync().start();
         })();

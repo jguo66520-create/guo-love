@@ -120,5 +120,5 @@ a {
   top: 60px;
   width: 460px;
   height: 480px;
-  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.9));
+  filter: drop-shadow(0 0 5px rgba(190, 18, 60, 0.85)) drop-shadow(0 2px 3px rgba(190, 18, 60, 0.55));
 }

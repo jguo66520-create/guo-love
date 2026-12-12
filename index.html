@@ -55,7 +55,7 @@
             </div>
             <canvas id="canvas" width="1100" height="680"></canvas>
             <div id="birthday-intro">
-                <canvas id="fireworks" width="460" height="480"></canvas>
+                <canvas id="fireworks" width="1100" height="680"></canvas>
                 <canvas id="intro-particles" width="460" height="480"></canvas>
             </div>
         </div>
@@ -203,12 +203,12 @@
                 var particles = [];
                 var colors = ['#e11d48', '#7c3aed', '#2563eb', '#ea580c', '#db2777', '#0891b2'];
                 function burst() {
-                    var cx = 30 + Math.random() * 400;
-                    var cy = 30 + Math.random() * 400;
+                    var cx = 60 + Math.random() * 980;
+                    var cy = 40 + Math.random() * 560;
                     var color = colors[Math.floor(Math.random() * colors.length)];
-                    for (var i = 0; i < 130; i++) {
+                    for (var i = 0; i < 160; i++) {
                         var angle = Math.random() * Math.PI * 2;
-                        var speed = 1.8 + Math.random() * 4.2;
+                        var speed = 2.2 + Math.random() * 5;
                         particles.push({
                             x: cx, y: cy,
                             vx: Math.cos(angle) * speed,

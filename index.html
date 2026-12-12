@@ -9,6 +9,7 @@
     <meta name="github" content="https://github.com/sun0225SUN/Awesome-Love-Code">
     <meta name="describe" content="收集不易，您的star是我坚持的动力，同时也欢迎各位PR哦! ">
     <link type="text/css" rel="stylesheet" href="./Love_files/default.css">
+    <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
     <script type="text/javascript" src="./Love_files/jquery.min.js"></script>
     <script type="text/javascript" src="./Love_files/jscex.min.js"></script>
     <script type="text/javascript" src="./Love_files/jscex-parser.js"></script>
@@ -53,6 +54,10 @@
                 <div id="clock"></div>
             </div>
             <canvas id="canvas" width="1100" height="680"></canvas>
+            <div id="birthday-intro">
+                <canvas id="fireworks" width="1100" height="680"></canvas>
+                <canvas id="intro-particles" width="1100" height="680"></canvas>
+            </div>
         </div>
     </div>
 
@@ -190,6 +195,140 @@
                 }
             }));
 
+            var fireworksTimer = null;
+            var fireworksFrame = null;
+            function startFireworks() {
+                var cvs = document.getElementById('fireworks');
+                var ctx = cvs.getContext('2d');
+                var particles = [];
+                var colors = ['#ffd166', '#ff6b9d', '#c084fc', '#7dd3fc', '#ffffff', '#fda4af'];
+                function burst() {
+                    var cx = 80 + Math.random() * 940;
+                    var cy = 70 + Math.random() * 460;
+                    var color = colors[Math.floor(Math.random() * colors.length)];
+                    for (var i = 0; i < 190; i++) {
+                        var angle = Math.random() * Math.PI * 2;
+                        var speed = 2.8 + Math.random() * 6.5;
+                        particles.push({
+                            x: cx, y: cy,
+                            vx: Math.cos(angle) * speed,
+                            vy: Math.sin(angle) * speed,
+                            life: 55 + Math.random() * 35,
+                            age: 0, color: color,
+                            size: 2.2 + Math.random() * 2.6
+                        });
+                    }
+                }
+                burst();
+                burst();
+                burst();
+                fireworksTimer = setInterval(burst, 280);
+                function draw() {
+                    ctx.clearRect(0, 0, cvs.width, cvs.height);
+                    particles = particles.filter(function (pt) { return pt.age < pt.life; });
+                    for (var i = 0; i < particles.length; i++) {
+                        var pt = particles[i];
+                        pt.age++;
+                        pt.x += pt.vx;
+                        pt.y += pt.vy;
+                        pt.vy += 0.045;
+                        pt.vx *= 0.985;
+                        pt.vy *= 0.99;
+                        ctx.globalAlpha = Math.max(0, 1 - pt.age / pt.life);
+                        ctx.strokeStyle = pt.color;
+                        ctx.lineWidth = pt.size;
+                        ctx.lineCap = 'round';
+                        ctx.beginPath();
+                        ctx.moveTo(pt.x - pt.vx * 8, pt.y - pt.vy * 8);
+                        ctx.lineTo(pt.x, pt.y);
+                        ctx.stroke();
+                        ctx.fillStyle = '#ffffff';
+                        ctx.beginPath();
+                        ctx.arc(pt.x, pt.y, pt.size * 0.7, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    ctx.globalAlpha = 1;
+                    fireworksFrame = requestAnimationFrame(draw);
+                }
+                draw();
+                // 波点文字：采样艺术字像素，逐字从内往外聚成字形
+                var textDots = [];
+                var introStart = Date.now();
+                (function buildTextDots() {
+                    var off = document.createElement('canvas');
+                    off.width = 1100; off.height = 680;
+                    var octx = off.getContext('2d');
+                    var text = '宝贝老婆，生日快乐';
+                    octx.font = "100px 'Ma Shan Zheng', 'STXingkai', '华文行楷', 'KaiTi', cursive";
+                    octx.textAlign = 'center';
+                    octx.textBaseline = 'middle';
+                    octx.fillStyle = '#ffffff';
+                    octx.fillText(text, 550, 340);
+                    var totalW = octx.measureText(text).width;
+                    var bounds = [];
+                    for (var i = 0; i <= text.length; i++) {
+                        bounds.push(550 - totalW / 2 + octx.measureText(text.substring(0, i)).width);
+                    }
+                    var img = octx.getImageData(0, 0, 1100, 680).data;
+                    for (var y = 0; y < 680; y += 3) {
+                        for (var x = 0; x < 1100; x += 3) {
+                            if (img[(y * 1100 + x) * 4 + 3] > 128) {
+                                var ci = 0;
+                                while (ci < text.length - 1 && x > bounds[ci + 1]) ci++;
+                                textDots.push({
+                                    tx: x, ty: y, ci: ci,
+                                    cx: (bounds[ci] + bounds[ci + 1]) / 2, cy: 340,
+                                    r: 1.5 + Math.random() * 1.0,
+                                    tw: Math.random() * Math.PI * 2
+                                });
+                            }
+                        }
+                    }
+                })();
+                var pcvs = document.getElementById('intro-particles');
+                var pctx = pcvs.getContext('2d');
+                function drawTextDots() {
+                    var t = (Date.now() - introStart) / 1000;
+                    pctx.clearRect(0, 0, 1100, 680);
+                    var fade = t > 7.2 ? Math.max(0, 1 - (t - 7.2) / 0.8) : 1;
+                    for (var i = 0; i < textDots.length; i++) {
+                        var d = textDots[i];
+                        var local = (t - 2.5 - d.ci * 0.35) / 0.8;
+                        if (local <= 0) continue;
+                        if (local > 1) local = 1;
+                        var ease = 1 - Math.pow(1 - local, 3);
+                        var x = d.cx + (d.tx - d.cx) * ease;
+                        var y = d.cy + (d.ty - d.cy) * ease;
+                        var twinkle = 0.75 + 0.25 * Math.sin(Date.now() / 180 + d.tw);
+                        pctx.globalAlpha = fade * ease * twinkle;
+                        pctx.fillStyle = '#ffffff';
+                        pctx.beginPath();
+                        pctx.arc(x, y, d.r * (0.5 + 0.5 * ease), 0, Math.PI * 2);
+                        pctx.fill();
+                    }
+                    pctx.globalAlpha = 1;
+                    if (t < 8.2) requestAnimationFrame(drawTextDots);
+                }
+                drawTextDots();
+            }
+            function stopFireworks() {
+                if (fireworksTimer) clearInterval(fireworksTimer);
+                if (fireworksFrame) cancelAnimationFrame(fireworksFrame);
+                fireworksTimer = null;
+                fireworksFrame = null;
+            }
+
+            var introAnimate = eval(Jscex.compile("async", function () {
+                $("#birthday-intro").show();
+                setTimeout(function () { $("#birthday-intro").css("opacity", 1); }, 30);
+                startFireworks();
+                $await(Jscex.Async.sleep(7200));
+                $("#birthday-intro").css("opacity", 0);
+                $await(Jscex.Async.sleep(800));
+                stopFireworks();
+                $("#birthday-intro").hide();
+            }));
+
             var textAnimate = eval(Jscex.compile("async", function () {
                 var together = new Date();
                 // 修改下方日期为你们在一起的纪念日（注意：月份从0开始，0代表1月，11代表12月）
@@ -212,6 +351,8 @@
                 $await(growAnimate());
                 $await(flowAnimate());
                 $await(moveAnimate());
+
+                $await(introAnimate());
 
                 textAnimate().start();
 
